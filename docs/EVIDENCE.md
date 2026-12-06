@@ -6,7 +6,7 @@ What was measured, how to repeat it, and what it does not show. Everything here 
 
 **Question.** Would `grep` have been enough for R1 (`unwrap` / `expect`) and R2 (`+`)?
 
-**Method.** The unit test `test_rules` in `crates/anchor-lint/src/lib.rs` has a 16-line sample (constant `SRC`) built to contain the hard cases: the word `unwrap` inside a string and inside a comment, `checked_add`, a `+` inside a logging macro, a `+` between two constants, a `#[cfg(test)]` module, a `#[test]` function. I wrote the sample to a file and ran a text search on it, then ran `anchor-lint` on it.
+**Method.** The unit test `test_rules` in `crates/anchor-lint/src/lib.rs` has a 16-line sample (constant `SRC`) built to contain the hard cases: the word `unwrap` inside a string and inside a comment, `checked_add`, a `+` inside a logging macro, a `+` between two constants, a `#[cfg(test)]` module, a `#[test]` function. The sample was copied into a file, a text search was run on it, then `anchor-lint`.
 
 ```sh
 grep -nE '\.(unwrap|expect)\(' sample.rs        # lines 2 3 4 15
@@ -24,11 +24,11 @@ cargo run -p anchor-lint -- <folder with sample.rs>
 
 Text search gives 2 wrong lines for R1 (line 4: the words are in a string and a comment; line 15: test code) and 2 wrong lines for R2 (line 4 again; line 16: test code). The syntax tree gives none on this sample.
 
-**What this does not show.** The sample was written by me to contain these cases, so it proves the engine handles them, not that they are common. It is one sample, not a measured rate on real code.
+**What this does not show.** The sample is built to contain these cases, so it shows that the engine handles them, not that they are common. It is one sample, not a measured rate on real code.
 
 ## E2. A real run on code I did not write
 
-**Method.** I ran the `anchor-lint` binary on the `programs/` folder of a public Anchor example, `deepesh-sr/Dev3pack-Counter-example-program-`, commit `a054a93`: 287 lines of Rust.
+**Method.** The `anchor-lint` binary was run on the `programs/` folder of a public Anchor example, `deepesh-sr/Dev3pack-Counter-example-program-`, commit `a054a93`: 287 lines of Rust.
 
 ```sh
 cargo build --release -p anchor-lint
