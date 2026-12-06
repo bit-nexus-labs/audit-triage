@@ -1,6 +1,23 @@
 # audit-triage: capstone specification
 
-Status: specification, written before the code. Nothing in this document is implemented yet, except the rule engine inherited from [anchor-lint-v2](https://github.com/bit-nexus-labs/anchor-lint-v2).
+Status: specification, written in week 2. The top block below says what has changed since then. The rest of the document is left as it was written, so the difference between plan and code stays visible.
+
+## What changed and why (week 5)
+
+Compared with the code at this commit:
+
+| Spec says | Code says | Why |
+|---|---|---|
+| Section 3.2: `Finding { file, line, rule, snippet }` | `Finding = (usize, Rule)` in a `BTreeSet` | The engine sees one string, not a file name, and the caller already has the line text. A set removes duplicates and fixes the order. Cost: no column; revisit when the report needs to point at a token (DECISIONS.md, D3) |
+| M1: "`Finding` with span" | Not done | Same reason; the span is the one M1 item left |
+| Section 3.4: exit code 2 means "run problem" | The three commands are stubs that print "not implemented yet" and exit 2 | A script must not think an unfinished command succeeded. The two meanings overlap until M2 (D8) |
+| Section 3.5: `serde`, `serde_json`, `sha2`, `tempfile` | Not in any `Cargo.toml` | They are added in the commit that first uses them, which is the rule I should have followed for the others (D7) |
+| Section 3.5: `anyhow`, path dependencies in `triage-cli` | Declared, not used | Declared with the scaffold; to be used in M2 |
+| Section 4: checks V1 to V10 on `fixtures/vault/` | The fixture does not exist; only V9 can run and it passes | The scaffold came first; the fixture is the first thing to build next (README, "What I would do differently", item 1) |
+| Section 3.3: skip test code | Skips `#[test]` and `#[cfg(test)]`, but not helper functions in `tests/` | Found on a real repository: 3 of 4 findings were such helpers (docs/EVIDENCE.md, E2; D6) |
+| Section 3.1: the library "changed so a finding carries rule, line and the span" | Library returns `(line, rule)`; no printing, as planned | The "no printing" part is done |
+
+What has **not** changed: the goals G1 to G7, the data flow, the fingerprint design, the scoring table and the milestones M2 to M5.
 
 ## 1. Problem
 
