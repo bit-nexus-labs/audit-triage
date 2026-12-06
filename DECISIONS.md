@@ -72,7 +72,7 @@ Status of the project when this was written: the rule engine works; scoring, fin
 - **Decision.** `triage-cli` lists `anchor-lint`, `triage-core` and `anyhow` in its `Cargo.toml` now, although `main.rs` does not use them yet.
 - **Options.** (a) Add each dependency when the code needs it. (b) Add them with the scaffold.
 - **Chosen.** (b) in week 3. I now think it was a mistake.
-- **Why then.** I wanted the workspace to build and link in one step, so that the structure is tested before the code is written.
+- **Why then.** The scaffold task listed these dependencies so that the workspace would link the way the specification describes. Nothing used them yet because the commands are stubs.
 - **Cost.** The rule for this hand-in is that every dependency has a reason in use. For these three the reason is "will be used in M2". `cargo` does not warn about unused dependencies, so nothing told me.
 - **I would choose differently:** (a). Add a dependency in the same commit as its first use.
 
