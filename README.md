@@ -26,7 +26,11 @@ cargo run -p triage-cli -- scan <path to a Rust project>   # any Anchor project
 cargo run -p anchor-lint -- <path to a Rust project>       # the plain engine, no scoring
 ```
 
-The demo steps are in [DEMO.md](DEMO.md).
+The demo steps are in [DEMO.md](DEMO.md); a terminal recording of the commands is in `demo.cast` (`asciinema play demo.cast`).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The copyright line names the GitHub account, not a person.
 
 ## Documents
 
