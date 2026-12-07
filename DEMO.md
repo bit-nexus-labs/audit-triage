@@ -2,6 +2,13 @@
 
 Planned length: **2 minutes 20 seconds**. The recording of the demo working is in the repository as `demo.cast` (a terminal recording made with `asciinema`; play it with `asciinema play demo.cast`).
 
+## Recording
+
+- File: `demo.cast`, made with `asciinema` 2.4.0 in a terminal of 120 by 30 characters.
+- **Recorded length: 0:40** (40.5 seconds). It shows steps 2, 4 and 5 only: the three commands, typed one after another with a pause to read each output. There is no sound and no spoken part; the opening sentence, steps 1, 3 and 6 and the "What I say" column belong to the live demo. The planned live length is 2:20; the limit is 3:10.
+- The outputs in the recording are the real outputs of the commands above; I checked that the two scan outputs are identical to a fresh run, and the first one to `fixtures/vault/EXPECTED.txt`.
+- One edit was made after recording: the shell prompt and the window title showed the real user and machine names, and they were replaced with `user@host`, so the personal names are not published. Nothing else in the file was changed.
+
 ## Opening sentence
 
 > `audit-triage` takes the raw findings of a lint for Anchor programs and puts them in the order a security auditor should read them, with the reason for each position.
