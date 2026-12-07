@@ -1,10 +1,20 @@
 # audit-triage: capstone specification
 
-Status: specification, written in week 2. The top block below says what has changed since then. The rest of the document is left as it was written, so the difference between plan and code stays visible.
+Status: specification, written in week 2. The top blocks below say what has changed since then. The rest of the document is left as it was written, so the difference between plan and code stays visible.
+
+## What changed in week 6
+
+Milestone M2 is done in a first version; fingerprint, state and report (M3, M4) are not. Relative to the week 5 table below:
+
+- `scan <path>` works: findings with context, score, priority and the list of score parts, highest first; exit code 0, 1 (a High finding) or 2 (a file could not be processed). `report`, `mark` and `scan --state` still print a message and exit 2.
+- Context (function name, handler, money-like name) is computed by the engine and returned by `lint_source_with_context`; `triage-core` therefore depends on `anchor-lint` (DECISIONS.md, D10). The spec had the core without dependencies.
+- `in_test` is not a score part: test code is dropped by the engine before scoring, as section 3.3 says ("dropped before scoring"), but helper functions under `tests/` are still reported (D6).
+- `fixtures/vault/` exists, with the expected output in `EXPECTED.txt` (the tool's own output, checked by hand). The checks V2, V3, V7 (text output) and V9 run as tests, V8 in part. The `anyhow` and path dependencies of `triage-cli` are now used.
+- The weights in 3.3 are unchanged and still a guess. Two weaknesses are recorded in DECISIONS.md, D5: a guarded finding still scores High, and R3 alone scores Low.
 
 ## What changed and why (week 5)
 
-Compared with the code at this commit:
+Compared with the code at that commit:
 
 | Spec says | Code says | Why |
 |---|---|---|

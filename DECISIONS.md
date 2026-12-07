@@ -2,7 +2,7 @@
 
 Each entry has the same parts: the decision, the options I looked at, what I chose, why, what it cost, and what would make me choose differently. "Evidence" points to [docs/EVIDENCE.md](docs/EVIDENCE.md) where there is a measurement or a test. Where there is none, I say so.
 
-Status of the project when this was written: the rule engine works; scoring, fingerprint, state and report are specified but not written. Decisions that are about code that does not exist yet are marked **planned**.
+Status of the project when this was last updated (week 6): the rule engine, the context of a finding, scoring and the `scan` command work; fingerprint, state and report are specified but not written. Decisions that are about code that does not exist yet are marked **planned**.
 
 ---
 
@@ -46,14 +46,14 @@ Status of the project when this was written: the rule engine works; scoring, fin
 - **Cost.** Two identical lines in one function get the same fingerprint. A reformatted line counts as new. I accepted both: a changed line should be looked at again.
 - **I would choose differently if** V4 or V5 show too many "new" findings after harmless edits, or if the state grows large enough that a database makes sense.
 
-## D5. Scoring is a table of points that a person can read (planned)
+## D5. Scoring is a table of points that a person can read
 
 - **Decision.** Score is a sum of named parts: base by rule (R3 = 5, R2 = 4, R1 = 3), +3 in a public handler, +3 for a money-like name. High at 9 or more, Medium 6 to 8.
 - **Options.** (a) Plain points. (b) A weighted formula with floats. (c) A machine-learning or LLM score.
 - **Chosen.** (a).
 - **Why.** The auditor must be able to disagree with the score and change it, and the report must show the parts. The two thresholds already exist in code (`triage-core`, `test_priority_boundaries`), so that part is not only a plan.
-- **Evidence.** Only the threshold test. The weights themselves are **my guess**; I have not measured whether they put real problems first.
-- **Cost.** The "money-like name" test is a guess based on names and will misfire. Weights are in one place so I can tune them.
+- **Evidence.** Implemented in week 6 (`score_finding` in `triage-core`). Tests: thresholds, "the parts add up to the score", "a handler with a money name is High (10), the same rule in a helper is Low (4)". On the sample project (E5) and on the real repository (E2) the order looks sensible: the one production finding is first and the three test helpers are last. The weights themselves are **a guess**; no measurement says they put real problems first.
+- **Cost.** The "money-like name" test is a guess based on names and will misfire (D10). Weights are in one place so they can be tuned. Two weaknesses showed up when the scoring first ran (E5): a finding that is guarded by a `require!` still scores High, because the engine cannot see the guard; and R3 alone scores 5, which is Low, so an unchecked account ranks below a counter increment in a handler. Whether R3 should start higher is open.
 - **I would choose differently if** a real audit showed that the real problems are ranked low. Then I would change the weights, and if that did not help, the whole idea of points.
 
 ## D6. Test code is skipped by attribute, not by folder
@@ -75,15 +75,17 @@ Status of the project when this was written: the rule engine works; scoring, fin
 - **Why then.** The scaffold task listed these dependencies so that the workspace would link the way the specification describes. Nothing used them yet because the commands are stubs.
 - **Cost.** The rule for this hand-in is that every dependency has a reason in use. For these three the reason is "will be used in M2". `cargo` does not warn about unused dependencies, so nothing told me.
 - **I would choose differently:** (a). Add a dependency in the same commit as its first use.
+- **Week 6.** All three are now used: `anyhow` in `main.rs`, the two crates in `scan.rs`. The one new dependency since, `triage-core` on `anchor-lint` (D10), was added in the commit that uses it.
 
 ## D8. Exit code 2 for an unfinished command
 
-- **Decision.** `audit-triage scan`, `report` and `mark` print "not implemented yet" and exit with code 2.
+- **Decision.** `audit-triage scan`, `report` and `mark` print "not implemented yet" and exit with code 2. (Week 6: `scan` is now implemented; `report`, `mark` and `scan --state` still behave this way.)
 - **Options.** (a) Exit 0 with a message. (b) Exit 2. (c) Do not list the commands until they work.
 - **Chosen.** (b).
 - **Why.** A script that calls an unfinished command must not think it worked. A test checks it.
 - **Cost.** The spec gives code 2 the meaning "run problem". These two meanings overlap, so a script cannot tell "the tool is unfinished" from "a file is broken". I accept this until M2, when the stubs go away.
 - **I would choose differently if** the tool were used by someone else before M2. Then (c).
+- **Week 6.** With `scan` working, exit code 2 now also means a broken or unreadable file, which is what the spec says. The overlap remains only for `report` and `mark`.
 
 ## D9. Dependencies: `clap` for the CLI, but not `regex`, `walkdir` or a database
 
@@ -94,3 +96,14 @@ Status of the project when this was written: the rule engine works; scoring, fin
 - **Evidence.** None needed beyond the code; the same view applies to E1.
 - **Cost.** `clap` brings `syn` 3 as a second copy (E4). My own walk does not follow symlinks specially, and I did not test it on a repository with symlink loops.
 - **I would choose differently if** the walk needed `.gitignore` rules. Then `ignore` (the crate used by ripgrep).
+
+## D10. The engine returns the context of a finding, in a second function
+
+- **Decision.** The scoring needs to know, for each finding, the enclosing function, whether it is a public instruction handler (a `pub fn` inside a `#[program]` module), and whether a money-like name is in the flagged expression. The engine computes this in the same pass and offers it through `lint_source_with_context`. `lint_source` is unchanged.
+- **Options.** (a) Leave the engine as it is and parse the file again in `triage-core`. (b) Change what `lint_source` returns. (c) Add a second function that shares one pass.
+- **Chosen.** (c).
+- **Why.** Context needs the syntax tree, so (a) would put `syn` into the core and parse every file twice. (b) would change the function that `test_rules` and E1 are about; with (c) that test is untouched and still passes, which shows the old behaviour did not change.
+- **Money-like name.** An identifier counts when its lowercase text contains one of nine words (`amount`, `lamport`, `balance`, `fee`, `price`, `reward`, `stake`, `supply`, `payout`). For R1 and R2 the identifiers of the flagged expression are checked; for R3 the field name.
+- **Evidence.** `test_rules` unchanged and green; `test_context` checks handler, helper, free function and money name; E5 shows the effect on a sample.
+- **Cost.** `triage-core` now depends on `anchor-lint` (for `Rule` and `Context`), where the specification had the core without dependencies. The word list is a guess and will misfire: `feed` and `coffee` contain `fee`. A field-type or constraint check would be better and is not done.
+- **I would choose differently if** scoring needed more than these three facts. Then the core should have its own types and the CLI should convert, instead of the core depending on the engine.
