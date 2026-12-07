@@ -293,6 +293,9 @@ dependencies = [
 [[package]]
 name = "triage-core"
 version = "0.1.0"
+dependencies = [
+ "anchor-lint",
+]
 
 [[package]]
 name = "unicode-ident"
