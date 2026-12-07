@@ -1,0 +1,19 @@
+src/lib.rs:9  High (10)  [R2] unchecked arithmetic in `deposit`
+    vault.balance += amount;
+    score 10 = 4 (R2 unchecked arithmetic) + 3 (inside a public instruction handler) + 3 (money-like name)
+src/lib.rs:17  High (10)  [R2] unchecked arithmetic in `withdraw`
+    vault.balance -= amount;
+    score 10 = 4 (R2 unchecked arithmetic) + 3 (inside a public instruction handler) + 3 (money-like name)
+src/lib.rs:18  High (9)  [R1] may panic in `withdraw`
+    let fee_bps = ctx.accounts.config.fee_bps.unwrap();
+    score 9 = 3 (R1 may panic) + 3 (inside a public instruction handler) + 3 (money-like name)
+src/lib.rs:10  Medium (7)  [R2] unchecked arithmetic in `deposit`
+    vault.counter += 1;
+    score 7 = 4 (R2 unchecked arithmetic) + 3 (inside a public instruction handler)
+src/lib.rs:29  Low (5)  [R3] account without CHECK comment
+    pub treasury: UncheckedAccount<'info>,
+    score 5 = 5 (R3 account without CHECK comment)
+src/lib.rs:35  Low (4)  [R2] unchecked arithmetic in `bucket_index`
+    i * width + 1
+    score 4 = 4 (R2 unchecked arithmetic)
+6 finding(s): 3 High, 1 Medium, 2 Low
